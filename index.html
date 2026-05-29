@@ -34,7 +34,8 @@
     
     <!-- Script to prevent FOUC (Flash of Unstyled Content) on load -->
     <script>
-        if (localStorage.getItem('color-theme') === 'dark') {
+        const initialTheme = localStorage.getItem('color-theme');
+        if (initialTheme === 'dark' || (!initialTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
         } else {
             document.documentElement.classList.remove('dark')
@@ -121,7 +122,7 @@
         </div>
 
         <!-- Mobile Menu -->
-        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-black border-t border-slate-200 dark:border-zinc-800">
+        <div id="mobile-menu" class="md:hidden bg-white dark:bg-black border-t border-slate-200 dark:border-zinc-800 overflow-hidden transition-all duration-300 max-h-0 opacity-0">
             <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 shadow-lg">
                 <a href="#about" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 dark:text-slate-300 hover:text-primary dark:hover:text-primary hover:bg-slate-50 dark:hover:bg-zinc-900">About</a>
                 <a href="#skills" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 dark:text-slate-300 hover:text-primary dark:hover:text-primary hover:bg-slate-50 dark:hover:bg-zinc-900">Skills</a>
@@ -472,7 +473,7 @@
                         <i data-lucide="mail" class="text-primary w-6 h-6"></i>
                     </div>
                     <h3 class="text-lg font-medium mb-2">Email</h3>
-                    <a href="mailto:chinmayc200@gmail.com" class="text-slate-300 hover:text-white transition-colors duration-[650ms]">chinmayc200@gmail.com</a>
+                    <a href="#" data-obf-href="bWFpbHRvOmNoaW5tYXljMjAwQGdtYWlsLmNvbQ==" data-obf-text="Y2hpbm1heWMyMDBAZ21haWwuY29t" class="text-slate-300 hover:text-white transition-colors duration-[650ms]">Contacting...</a>
                 </div>
 
                 <div class="flex flex-col items-center p-6 bg-slate-800/50 dark:bg-zinc-900/50 border-2 border-transparent dark:border-zinc-800/50 hover:border-primary dark:hover:border-primary rounded-xl transition-colors duration-[650ms]">
@@ -480,7 +481,7 @@
                         <i data-lucide="phone" class="text-primary w-6 h-6"></i>
                     </div>
                     <h3 class="text-lg font-medium mb-2">Phone</h3>
-                    <a href="tel:+919448572938" class="text-slate-300 hover:text-white transition-colors duration-[650ms]">+91-9448572938</a>
+                    <a href="#" data-obf-href="dGVsOis5MTk0NDg1NzI5Mzg=" data-obf-text="KzkxLTk0NDg1NzI5Mzg=" class="text-slate-300 hover:text-white transition-colors duration-[650ms]">Contacting...</a>
                 </div>
 
                 <div class="flex flex-col items-center p-6 bg-slate-800/50 dark:bg-zinc-900/50 border-2 border-transparent dark:border-zinc-800/50 hover:border-primary dark:hover:border-primary rounded-xl transition-colors duration-[650ms]">
@@ -518,8 +519,10 @@
         const themeToggleDarkIcons = [document.getElementById('theme-toggle-dark-icon'), document.getElementById('theme-toggle-dark-icon-mobile')];
         const themeToggleLightIcons = [document.getElementById('theme-toggle-light-icon'), document.getElementById('theme-toggle-light-icon-mobile')];
 
+        const savedTheme = localStorage.getItem('color-theme');
+
         // Change the icons inside the button based on previous settings
-        if (localStorage.getItem('color-theme') === 'dark') {
+        if (savedTheme === 'dark') {
             themeToggleLightIcons.forEach(icon => icon.classList.remove('hidden'));
         } else {
             themeToggleDarkIcons.forEach(icon => icon.classList.remove('hidden'));
@@ -531,25 +534,8 @@
                 themeToggleDarkIcons.forEach(icon => icon.classList.toggle('hidden'));
                 themeToggleLightIcons.forEach(icon => icon.classList.toggle('hidden'));
 
-                // if set via local storage previously
-                if (localStorage.getItem('color-theme')) {
-                    if (localStorage.getItem('color-theme') === 'light') {
-                        document.documentElement.classList.add('dark');
-                        localStorage.setItem('color-theme', 'dark');
-                    } else {
-                        document.documentElement.classList.remove('dark');
-                        localStorage.setItem('color-theme', 'light');
-                    }
-                // if NOT set via local storage previously
-                } else {
-                    if (document.documentElement.classList.contains('dark')) {
-                        document.documentElement.classList.remove('dark');
-                        localStorage.setItem('color-theme', 'light');
-                    } else {
-                        document.documentElement.classList.add('dark');
-                        localStorage.setItem('color-theme', 'dark');
-                    }
-                }
+                const isDark = document.documentElement.classList.toggle('dark');
+                localStorage.setItem('color-theme', isDark ? 'dark' : 'light');
             });
         });
 
@@ -558,29 +544,36 @@
         const menu = document.getElementById('mobile-menu');
 
         btn.addEventListener('click', () => {
-            menu.classList.toggle('hidden');
+            menu.classList.toggle('max-h-0');
+            menu.classList.toggle('max-h-[500px]');
+            menu.classList.toggle('opacity-0');
+            menu.classList.toggle('opacity-100');
         });
 
         // Navbar scroll effect
         const navbar = document.getElementById('navbar');
+        let ticking = false;
         window.addEventListener('scroll', () => {
-            if (window.scrollY > 10) {
-                navbar.classList.add('shadow-sm');
-                navbar.classList.add('bg-white/95');
-                navbar.classList.add('dark:bg-black/90');
-                navbar.classList.remove('bg-white/50');
-            } else {
-                navbar.classList.remove('shadow-sm');
-                navbar.classList.remove('bg-white/95');
-                navbar.classList.remove('dark:bg-black/90');
-                navbar.classList.add('bg-white/50');
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    if (window.scrollY > 10) {
+                        navbar.classList.add('shadow-sm', 'bg-white/95', 'dark:bg-black/90');
+                        navbar.classList.remove('bg-white/50');
+                    } else {
+                        navbar.classList.remove('shadow-sm', 'bg-white/95', 'dark:bg-black/90');
+                        navbar.classList.add('bg-white/50');
+                    }
+                    ticking = false;
+                });
+                ticking = true;
             }
-        });
+        }, { passive: true });
 
         // Close mobile menu on link click
         document.querySelectorAll('#mobile-menu a').forEach(link => {
             link.addEventListener('click', () => {
-                menu.classList.add('hidden');
+                menu.classList.add('max-h-0', 'opacity-0');
+                menu.classList.remove('max-h-[500px]', 'opacity-100');
             });
         });
 
@@ -602,6 +595,16 @@
 
         document.querySelectorAll('.fade-in-section').forEach(section => {
             observer.observe(section);
+        });
+
+        // De-obfuscate contact info
+        document.querySelectorAll('[data-obf-href]').forEach(el => {
+            try {
+                if (el.dataset.obfHref) el.href = atob(el.dataset.obfHref);
+                if (el.dataset.obfText) el.textContent = atob(el.dataset.obfText);
+            } catch (e) {
+                console.error("Failed to decode contact info", e);
+            }
         });
     </script>
 
