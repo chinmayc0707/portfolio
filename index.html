@@ -472,7 +472,7 @@
                         <i data-lucide="mail" class="text-primary w-6 h-6"></i>
                     </div>
                     <h3 class="text-lg font-medium mb-2">Email</h3>
-                    <a href="mailto:chinmayc200@gmail.com" class="text-slate-300 hover:text-white transition-colors duration-[650ms]">chinmayc200@gmail.com</a>
+                    <a data-obf-href="bWFpbHRvOmNoaW5tYXljMjAwQGdtYWlsLmNvbQ==" data-obf-text="Y2hpbm1heWMyMDBAZ21haWwuY29t" class="text-slate-300 hover:text-white transition-colors duration-[650ms]">Contacting...</a>
                 </div>
 
                 <div class="flex flex-col items-center p-6 bg-slate-800/50 dark:bg-zinc-900/50 border-2 border-transparent dark:border-zinc-800/50 hover:border-primary dark:hover:border-primary rounded-xl transition-colors duration-[650ms]">
@@ -480,7 +480,7 @@
                         <i data-lucide="phone" class="text-primary w-6 h-6"></i>
                     </div>
                     <h3 class="text-lg font-medium mb-2">Phone</h3>
-                    <a href="tel:+919448572938" class="text-slate-300 hover:text-white transition-colors duration-[650ms]">+91-9448572938</a>
+                    <a data-obf-href="dGVsOis5MTk0NDg1NzI5Mzg=" data-obf-text="KzkxLTk0NDg1NzI5Mzg=" class="text-slate-300 hover:text-white transition-colors duration-[650ms]">Contacting...</a>
                 </div>
 
                 <div class="flex flex-col items-center p-6 bg-slate-800/50 dark:bg-zinc-900/50 border-2 border-transparent dark:border-zinc-800/50 hover:border-primary dark:hover:border-primary rounded-xl transition-colors duration-[650ms]">
@@ -512,6 +512,15 @@
         
         // Initialize Lucide Icons
         lucide.createIcons();
+
+        // Deobfuscate contact info
+        document.querySelectorAll('[data-obf-href]').forEach(el => {
+            el.href = atob(el.getAttribute('data-obf-href'));
+            el.textContent = atob(el.getAttribute('data-obf-text'));
+            el.removeAttribute('data-obf-href');
+            el.removeAttribute('data-obf-text');
+        });
+
 
         // Theme Toggle Logic
         const themeToggleBtns = [document.getElementById('theme-toggle'), document.getElementById('theme-toggle-mobile')];
